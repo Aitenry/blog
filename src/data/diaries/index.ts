@@ -1,7 +1,7 @@
 import DiaryPoemNight from './diary-poem-night.md?raw';
 import DiaryFarewell from './diary-farewell.md?raw';
-import DiaryIIMS_V0_1_0 from './diary-iims-v0.1.0.md?raw';
 import DiaryRytenBench from './diary-rytenbench.md?raw';
+import DiaryLattice from './diary-lattice.md?raw';
 
 export interface Diary {
     id: string;
@@ -17,23 +17,23 @@ export interface Diary {
 export const diaries: Diary[] = [
     {
         id: '1',
-        title: 'RytenBench',
-        date: '2026-02-17',
-        weather: '多云',
-        mood: '思考',
-        excerpt: '发布下一个项目的规划与定位！',
+        title: 'RytenBench 0.2.1',
+        date: '2026-11-22',
+        weather: '晴',
+        mood: '踏实',
+        excerpt: 'Notes、AI 助手、插件中心收成三个核心面，并接上 Lattice——插件终于能发布、安装、跨设备同步了。',
         content: DiaryRytenBench,
-        tags: ['项目', 'AI', '工具', '工作区']
+        tags: ['项目', 'AI', 'Electron', '工作台']
     },
     {
-        id: '2',
-        title: 'IIMS-By-AI v0.1.0',
-        date: '2026-01-31',
+        id: '5',
+        title: 'Lattice 0.5.0',
+        date: '2026-11-22',
         weather: '晴',
-        mood: '激动',
-        excerpt: '今天终于完成了 IIMS-By-AI 项目的第一个版本！',
-        content: DiaryIIMS_V0_1_0,
-        tags: ['项目', 'AI', '智能系统', 'IIMS']
+        mood: '兴奋',
+        excerpt: '一个不绑定业务语义的统一消息平台：多协议接入、离线补投、插件分发，也是 RytenBench 插件中心背后的那一层。',
+        content: DiaryLattice,
+        tags: ['项目', 'Rust', 'Lattice', '消息平台']
     },
     {
         id: '3',
