@@ -17,23 +17,23 @@ export interface Diary {
 export const diaries: Diary[] = [
     {
         id: '1',
-        title: 'RytenBench 0.2.1',
+        title: 'RytenBench：一个本地优先的桌面工作台',
         date: '2026-11-22',
         weather: '晴',
         mood: '踏实',
-        excerpt: 'Notes、AI 助手、插件中心收成三个核心面，并接上 Lattice——插件终于能发布、安装、跨设备同步了。',
+        excerpt: '三个核心面加可卸载的插件体系，数据落在本地 PGlite。',
         content: DiaryRytenBench,
-        tags: ['项目', 'AI', 'Electron', '工作台']
+        tags: ['项目', 'Electron', 'AI', '架构']
     },
     {
         id: '5',
-        title: 'Lattice 0.5.0',
+        title: 'Lattice：多协议消息传输平台',
         date: '2026-11-22',
         weather: '晴',
         mood: '兴奋',
-        excerpt: '一个不绑定业务语义的统一消息平台：多协议接入、离线补投、插件分发，也是 RytenBench 插件中心背后的那一层。',
+        excerpt: '单二进制 Rust 节点，多协议接入、离线补投与无状态下载面。',
         content: DiaryLattice,
-        tags: ['项目', 'Rust', 'Lattice', '消息平台']
+        tags: ['项目', 'Rust', '分布式', '消息平台']
     },
     {
         id: '3',
