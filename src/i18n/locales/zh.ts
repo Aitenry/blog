@@ -83,7 +83,9 @@ export default {
         title: '开源项目',
         iimsDescription: 'AI 驱动的智能信息管理平台（已被收购）',
         rytenDescription: '轻量级个人 AI 工作台',
+        latticeDescription: '统一消息传输平台：多协议接入、离线补投、高可用部署',
         viewProject: '查看项目',
+        noRepo: '仓库已关闭',
         statusActive: '开发中',
         statusAcquired: '已收购 · 停止更新'
     },

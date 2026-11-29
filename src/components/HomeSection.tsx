@@ -63,7 +63,7 @@ const HomeSection: React.FC = () => {
                         <span className="blink inline-block h-3 w-2 shrink-0 bg-[var(--accent)]"/>
                         <span>{t('home.nowPrefix')}</span>
                         <a
-                            href="https://github.com/Aitenry/RytenBench"
+                            href="https://github.com/Aitenry/ryten-bench"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="link-underline text-accent transition-opacity duration-200 hover:opacity-70"

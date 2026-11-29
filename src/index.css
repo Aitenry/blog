@@ -1,6 +1,15 @@
 @import "tailwindcss";
 
 @theme {
+    /* 主题色注册进 Tailwind：这样 hover:/group-hover: 等变体才会真正生成。
+       只写 .bg-soft 这类手写类时，Tailwind 无法派生出 hover:bg-soft。 */
+    --color-paper: var(--paper);
+    --color-soft: var(--paper-soft);
+    --color-ink: var(--ink);
+    --color-mute: var(--mute);
+    --color-line: var(--line);
+    --color-accent: var(--accent);
+
     --font-sans: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
     --font-display: "Fraunces", "Songti SC", "STSong", "SimSun", serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

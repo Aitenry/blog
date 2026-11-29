@@ -83,7 +83,9 @@ export default {
         title: 'Open Source',
         iimsDescription: 'AI-powered intelligent information management platform (acquired)',
         rytenDescription: 'Lightweight personal AI workbench',
+        latticeDescription: 'Unified message transport: multi-protocol ingress, offline redelivery, HA deployment',
         viewProject: 'View project',
+        noRepo: 'Repository closed',
         statusActive: 'Active',
         statusAcquired: 'Acquired'
     },
