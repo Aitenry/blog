@@ -149,4 +149,4 @@ docker compose -f deploy/compose/dev.yaml up -d --build
 
 仓库规模：90 个 Rust 文件、约 7.3 万行，三个 crate（`lattice-core` / `lattice-node` / `lattice-plugins`），12 个数据库迁移，83 条 OpenAPI 路径。设计文档集共 8 份（仓库根 2 份，`client/docs` 与 `platform/docs` 各 3 份），跨文档的约定以「定义处 + 引用处」的形式维护，同一参数不允许出现第二种取值。
 
-仓库地址：[github.com/Aitenry/lattice](https://github.com/Aitenry/lattice)，MIT 许可。
+仓库地址：[github.com/Aitenry/lattice](https://github.com/Aitenry/lattice)，Apache-2.0 许可。

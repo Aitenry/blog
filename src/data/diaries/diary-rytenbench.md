@@ -127,4 +127,4 @@ pnpm dev
 
 Node ≥ 20.19（推荐 22 LTS），pnpm ≥ 9。不登录即可使用助手、文档和本地插件安装；插件中心需要指向一个 Lattice 节点的账号。
 
-仓库地址：[github.com/Aitenry/ryten-bench](https://github.com/Aitenry/ryten-bench)，MIT 许可。
+仓库地址：[github.com/Aitenry/ryten-bench](https://github.com/Aitenry/ryten-bench)，Apache-2.0 许可。
