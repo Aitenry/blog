@@ -21,6 +21,12 @@ export default {
         desc: '你访问的页面不存在或已被移除。',
         back: '返回首页'
     },
+    loadError: {
+        title: '页面加载失败',
+        desc: '站点刚更新过，本地缓存的旧资源已失效。刷新一次即可拿到新版本。',
+        reload: '刷新重试',
+        home: '回首页'
+    },
     common: {
         back: '返回',
         copy: '复制',

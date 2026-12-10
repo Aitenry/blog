@@ -11,6 +11,8 @@ import TocPanel from '../components/TocPanel';
 import NotFoundBox from '../components/ui/NotFoundBox';
 import {EASE} from '../components/ui/Reveal';
 import {usePageTitle} from '../hooks/usePageTitle';
+import LoadErrorCard from '../components/ui/LoadErrorCard';
+import {reloadForNewVersion} from '../utils/chunkReload';
 
 const ArticlePage: React.FC = () => {
     const {t} = useTranslation();
@@ -25,19 +27,29 @@ const ArticlePage: React.FC = () => {
     // 存 {id, text} 而不是单纯的 string：切换文章时 id 立刻不匹配，自动回到加载态，
     // 这样就不必在 effect 里同步 setState(null)（会触发级联渲染，react-hooks/set-state-in-effect）。
     const [loaded, setLoaded] = useState<{id: string; text: string} | null>(null);
+    // 正文 chunk 也可能 404（部署换 hash 后的旧 HTML）：必须 catch，
+    // 否则 Promise 一直 pending，页面永远停在骨架屏——用户看到的就是「点了没反应」。
+    const [failedId, setFailedId] = useState<string | null>(null);
 
     useEffect(() => {
         if (!article) return;
         let cancelled = false;
-        loadArticleContent(article.id).then((md) => {
-            if (!cancelled) setLoaded({id: article.id, text: md ?? ''});
-        });
+        loadArticleContent(article.id)
+            .then((md) => {
+                if (!cancelled) setLoaded({id: article.id, text: md ?? ''});
+            })
+            .catch((error: unknown) => {
+                console.error('[article-content]', error);
+                if (!cancelled) setFailedId(article.id);
+            });
         return () => {
             cancelled = true;
         };
     }, [article]);
 
     const content = article && loaded?.id === article.id ? loaded.text : null;
+    // 用 id 比对而不是布尔值：切到另一篇时失败态自动失效，不必在 effect 里复位
+    const loadFailed = article !== undefined && failedId === article.id;
 
     // 全文解析成本高（最长的文章 81KB / 3400+ 行），而 activeId 由滚动每帧更新，
     // 不 memo 会导致每次滚动都重跑 extractToc / 词数 / 阅读时长三遍全文正则。
@@ -143,7 +155,17 @@ const ArticlePage: React.FC = () => {
                             transition={{duration: 0.6, delay: 0.08, ease: EASE}}
                             className="mt-2"
                         >
-                            {content === null ? (
+                            {loadFailed ? (
+                                <LoadErrorCard
+                                    compact
+                                    title={t('loadError.title')}
+                                    desc={t('loadError.desc')}
+                                    reloadLabel={t('loadError.reload')}
+                                    homeLabel={t('loadError.home')}
+                                    onReload={reloadForNewVersion}
+                                    onHome={() => navigate('/articles')}
+                                />
+                            ) : content === null ? (
                                 <div className="h-40 animate-pulse border border-line bg-soft"/>
                             ) : (
                                 <MarkdownContent content={content}/>

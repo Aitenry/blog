@@ -11,6 +11,8 @@ import TocPanel from '../components/TocPanel';
 import NotFoundBox from '../components/ui/NotFoundBox';
 import {EASE} from '../components/ui/Reveal';
 import {usePageTitle} from '../hooks/usePageTitle';
+import LoadErrorCard from '../components/ui/LoadErrorCard';
+import {reloadForNewVersion} from '../utils/chunkReload';
 
 const DiaryPage: React.FC = () => {
     const {t} = useTranslation();
@@ -22,19 +24,29 @@ const DiaryPage: React.FC = () => {
     // 正文按需加载（见 data/diaries/index.ts 的说明）
     // 存 {id, text}：切换日记时 id 不匹配即回到加载态，无需 effect 内 setState(null)。
     const [loaded, setLoaded] = useState<{id: string; text: string} | null>(null);
+    // 正文 chunk 也可能 404（部署换 hash 后的旧 HTML）：必须 catch，
+    // 否则 Promise 一直 pending，页面永远停在骨架屏——用户看到的就是「点了没反应」。
+    const [failedId, setFailedId] = useState<string | null>(null);
 
     useEffect(() => {
         if (!diary) return;
         let cancelled = false;
-        loadDiaryContent(diary.id).then((md) => {
-            if (!cancelled) setLoaded({id: diary.id, text: md ?? ''});
-        });
+        loadDiaryContent(diary.id)
+            .then((md) => {
+                if (!cancelled) setLoaded({id: diary.id, text: md ?? ''});
+            })
+            .catch((error: unknown) => {
+                console.error('[diary-content]', error);
+                if (!cancelled) setFailedId(diary.id);
+            });
         return () => {
             cancelled = true;
         };
     }, [diary]);
 
     const content = diary && loaded?.id === diary.id ? loaded.text : null;
+    // 用 id 比对而不是布尔值：切到另一篇时失败态自动失效，不必在 effect 里复位
+    const loadFailed = diary !== undefined && failedId === diary.id;
 
     // 全文解析成本高，而 activeId 由滚动每帧更新，不 memo 会每次滚动重跑三遍全文正则。
     const toc = useMemo(() => (content ? extractToc(content) : []), [content]);
@@ -141,7 +153,17 @@ const DiaryPage: React.FC = () => {
                             transition={{duration: 0.6, delay: 0.08, ease: EASE}}
                             className="mt-2"
                         >
-                            {content === null ? (
+                            {loadFailed ? (
+                                <LoadErrorCard
+                                    compact
+                                    title={t('loadError.title')}
+                                    desc={t('loadError.desc')}
+                                    reloadLabel={t('loadError.reload')}
+                                    homeLabel={t('loadError.home')}
+                                    onReload={reloadForNewVersion}
+                                    onHome={() => navigate('/diaries')}
+                                />
+                            ) : content === null ? (
                                 <div className="h-40 animate-pulse border border-line bg-soft"/>
                             ) : (
                                 <MarkdownContent content={content}/>

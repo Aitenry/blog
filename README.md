@@ -84,6 +84,39 @@ src/
 
 漏改第 2 步的后果：站内跳转正常，但用户**直接访问或刷新**该路径会看到 404 页。
 
+## ⚠️ 发布换 hash 后旧页面 404（已内置自愈）
+
+GitHub Pages 给 `index.html` 的响应头是 `cache-control: max-age=600`，
+而 `assets/*` 的文件名带内容 hash。每次部署后旧 chunk 会被删除，
+于是**浏览器里仍缓存着旧 index.html 的用户**会去请求已不存在的文件：
+
+```
+GET /assets/DiaryPage-DR1IpsYz.js 404 (Not Found)
+Uncaught TypeError: Failed to fetch dynamically imported module
+```
+
+表现：点击详情页「没反应」，一直停在 `LOADING`（`React.lazy` 的 Promise 永远 pending）。
+
+现在的处理分三层，都在 `src/utils/chunkReload.ts` 里：
+
+1. **自动刷新一次**：`main.tsx` 在任何动态 import 之前调用 `installChunkReloadGuard()`，
+   监听 Vite 的 `vite:preloadError`，命中时带一次性参数 `?__v=<时间戳>` 重载，
+   绕开 index.html 的 10 分钟缓存；`main.tsx` 随后把该参数从地址栏清掉。
+2. **冷却期**：用 `sessionStorage` 记录上次自愈时间，30 秒内不重复刷新，
+   避免「新 HTML 里仍有坏引用」时无限刷新。
+3. **兜底 UI**：冷却期内的失败不再被吞掉——页面级由 `ChunkErrorBoundary` 接住，
+   正文级（markdown chunk）由 `ArticlePage` / `DiaryPage` 的 `.catch` 接住，
+   两处都渲染 `LoadErrorCard`，给出「刷新重试 / 回首页」。
+
+排查线上「页面没更新」时按这个顺序确认：
+
+```bash
+# 1. 线上 index.html 指向的入口 hash
+curl -s https://www.aitenry.cn/ | grep -o 'assets/app-[^"]*'
+# 2. 该入口引用的 chunk 是否全部 200（integrity 脚本思路：抓 app-*.js 里的 assets/ 引用逐个 HEAD）
+# 3. 若入口 hash 已是新的但用户仍报错，就是用户端缓存 → 让用户强刷，或等自愈刷新生效
+```
+
 ## 🛠 技术栈
 
 React 19 · Vite 7 · TypeScript · Tailwind CSS v4 · Framer Motion 12 ·

@@ -9,6 +9,7 @@ import Footer from './components/Footer';
 import BackToTop from './components/BackToTop';
 import NoiseOverlay from './components/ui/NoiseOverlay';
 import Particles from './components/ui/Particles';
+import ChunkErrorBoundary from './components/ChunkErrorBoundary';
 import HomePage from './pages/HomePage';
 import ArticlesPage from './pages/ArticlesPage';
 import DiariesPage from './pages/DiariesPage';
@@ -152,9 +153,18 @@ const AppContent = () => {
                                 handleNavClick={handleNavClick}
                             />
                             <main id="main" tabIndex={-1} className="relative z-10 pt-16 focus:outline-none">
-                                <Suspense fallback={<PageFallback/>}>
-                                    <Outlet/>
-                                </Suspense>
+                                <ChunkErrorBoundary
+                                    resetKey={location.pathname}
+                                    title={t('loadError.title')}
+                                    desc={t('loadError.desc')}
+                                    reloadLabel={t('loadError.reload')}
+                                    homeLabel={t('loadError.home')}
+                                    onHome={() => navigate('/home')}
+                                >
+                                    <Suspense fallback={<PageFallback/>}>
+                                        <Outlet/>
+                                    </Suspense>
+                                </ChunkErrorBoundary>
                             </main>
                             <Footer/>
                             <BackToTop/>

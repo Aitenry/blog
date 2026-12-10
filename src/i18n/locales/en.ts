@@ -21,6 +21,12 @@ export default {
         desc: 'The page you are looking for does not exist or has been removed.',
         back: 'Back to Home'
     },
+    loadError: {
+        title: 'Failed to load page',
+        desc: 'The site was just updated and your cached assets are stale. Reload once to get the new version.',
+        reload: 'Reload',
+        home: 'Back to Home'
+    },
     common: {
         back: 'Back',
         copy: 'Copy',
