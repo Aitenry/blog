@@ -17,6 +17,7 @@ import {useTranslation} from 'react-i18next';
 import type {NavProps} from '../types/app';
 import {articles} from '../data/articles';
 import {diaries} from '../data/diaries';
+import {useScrollLock} from '../hooks/useScrollLock';
 
 const sections = ['home', 'diaries', 'articles', 'photos', 'reading', 'tools'] as const;
 
@@ -34,13 +35,8 @@ const Navigation: React.FC<NavProps> = ({activeSection, isDarkMode, onToggleThem
 
     useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 24));
 
-    // 搜索/菜单打开时锁定滚动
-    useEffect(() => {
-        document.body.style.overflow = isSearchOpen || isMobileOpen ? 'hidden' : '';
-        return () => {
-            document.body.style.overflow = '';
-        };
-    }, [isSearchOpen, isMobileOpen]);
+    // 搜索/菜单打开时锁定滚动（引用计数，与相册灯箱共存也不会互相覆盖）
+    useScrollLock(isSearchOpen || isMobileOpen);
 
     // ⌘K / Ctrl+K 唤起搜索
     useEffect(() => {

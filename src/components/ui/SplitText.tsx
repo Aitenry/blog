@@ -16,7 +16,7 @@ const SplitText: FC<SplitTextProps> = ({text, className = '', stagger = 0.045, d
     const chars = text.split('');
 
     return (
-        <span className={className} aria-label={text} role="text">
+        <span className={className} aria-label={text} role="img">
             {chars.map((char, index) => (
                 <motion.span
                     key={`${char}-${index}`}

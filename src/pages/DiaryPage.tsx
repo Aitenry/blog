@@ -2,9 +2,9 @@
 import {motion} from 'framer-motion';
 import {RiArrowLeftLine, RiArrowRightLine} from '@remixicon/react';
 import {Link, useNavigate, useParams} from 'react-router-dom';
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {diaries} from '../data/diaries';
+import {diaries, loadDiaryContent} from '../data/diaries';
 import {calculateWordCount, extractToc, readingTime} from '../utils/content';
 import MarkdownContent from '../components/MarkdownContent';
 import TocPanel from '../components/TocPanel';
@@ -18,7 +18,28 @@ const DiaryPage: React.FC = () => {
     const navigate = useNavigate();
 
     const diary = diaries.find((d) => d.id === id);
-    const toc = diary ? extractToc(diary.content) : [];
+
+    // 正文按需加载（见 data/diaries/index.ts 的说明）
+    // 存 {id, text}：切换日记时 id 不匹配即回到加载态，无需 effect 内 setState(null)。
+    const [loaded, setLoaded] = useState<{id: string; text: string} | null>(null);
+
+    useEffect(() => {
+        if (!diary) return;
+        let cancelled = false;
+        loadDiaryContent(diary.id).then((md) => {
+            if (!cancelled) setLoaded({id: diary.id, text: md ?? ''});
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [diary]);
+
+    const content = diary && loaded?.id === diary.id ? loaded.text : null;
+
+    // 全文解析成本高，而 activeId 由滚动每帧更新，不 memo 会每次滚动重跑三遍全文正则。
+    const toc = useMemo(() => (content ? extractToc(content) : []), [content]);
+    const wordCount = useMemo(() => (content ? calculateWordCount(content) : 0), [content]);
+    const minutes = useMemo(() => (content ? readingTime(content) : 0), [content]);
     const [activeId, setActiveId] = useState('');
 
     usePageTitle(diary ? diary.title : t('diaryNotFound.title'));
@@ -49,8 +70,7 @@ const DiaryPage: React.FC = () => {
             window.removeEventListener('scroll', onScroll);
             if (frame) cancelAnimationFrame(frame);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [diary]);
+    }, [diary, toc]);
 
     if (!diary) {
         return (
@@ -64,8 +84,7 @@ const DiaryPage: React.FC = () => {
         );
     }
 
-    const wordCount = calculateWordCount(diary.content);
-    const minutes = readingTime(diary.content);
+
     const index = diaries.findIndex((d) => d.id === diary.id);
     const prevDiary = diaries[index + 1];
     const nextDiary = diaries[index - 1];
@@ -122,7 +141,11 @@ const DiaryPage: React.FC = () => {
                             transition={{duration: 0.6, delay: 0.08, ease: EASE}}
                             className="mt-2"
                         >
-                            <MarkdownContent content={diary.content}/>
+                            {content === null ? (
+                                <div className="h-40 animate-pulse border border-line bg-soft"/>
+                            ) : (
+                                <MarkdownContent content={content}/>
+                            )}
                         </motion.div>
 
                         {/* 上下篇 */}

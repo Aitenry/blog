@@ -12,7 +12,11 @@ import App from './App.tsx'
 const redirect = sessionStorage.getItem('redirect')
 if (redirect) {
     sessionStorage.removeItem('redirect')
-    window.history.replaceState(null, '', redirect)
+    // 只接受站内绝对路径：以单个 / 开头，且第二个字符不是 / 或 \。
+    // 否则 '//evil.com' 这类协议相对 URL 会让 replaceState 抛 SecurityError 并导致白屏。
+    if (/^\/(?![/\\])/.test(redirect)) {
+        window.history.replaceState(null, '', redirect)
+    }
 }
 
 // 2) 旧版 hash 链接迁移：#/articles → /articles

@@ -4,16 +4,10 @@ import {Link} from 'react-router-dom';
 import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {articles} from '../data/articles';
-import {readingTime} from '../utils/content';
+import {estimateReadingTime} from '../utils/reading';
+import {tagBtn} from '../utils/ui';
 import Reveal from './ui/Reveal';
 import SectionTitle from './ui/SectionTitle';
-
-const tagBtn = (active: boolean) =>
-    `cursor-pointer border px-2.5 py-1 font-mono text-[11px] transition-colors duration-200 ${
-        active
-            ? 'border-[var(--accent)] bg-accent text-[var(--accent-ink)]'
-            : 'border-line text-mute hover:border-[var(--accent)] hover:text-[var(--accent)]'
-    }`;
 
 const ArticleSection: React.FC = () => {
     const {t} = useTranslation();
@@ -77,7 +71,7 @@ const ArticleSection: React.FC = () => {
                                 </div>
                                 <div className="col-span-12 flex items-center justify-between sm:col-span-2 sm:justify-end">
                                     <span className="font-mono text-xs text-mute">
-                                        {readingTime(article.content)} {t('common.minRead')}
+                                        {estimateReadingTime(article.excerpt)} {t('common.minRead')}
                                     </span>
                                     <RiArrowRightLine
                                         size={17}

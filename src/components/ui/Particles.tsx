@@ -30,6 +30,10 @@ const Particles: FC<ParticlesProps> = ({
                                            className = ''
                                        }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    // 解构为原始值再进依赖数组：调用方传的是数组字面量（引用每次都变），
+    // 直接依赖 color 会在父组件每次重渲染时重建整个粒子系统；
+    // 而只依赖 color[0..2] 这种复杂表达式又会被 exhaustive-deps 拒绝静态校验。
+    const [r, g, b] = color;
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -73,7 +77,7 @@ const Particles: FC<ParticlesProps> = ({
 
         const draw = () => {
             ctx.clearRect(0, 0, w, h);
-            const rgb = `${Math.round(color[0] * 255)}, ${Math.round(color[1] * 255)}, ${Math.round(color[2] * 255)}`;
+            const rgb = `${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}`;
             const radius = 130;
 
             for (const p of particles) {
@@ -145,7 +149,7 @@ const Particles: FC<ParticlesProps> = ({
             window.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('visibilitychange', onVisibility);
         };
-    }, [quantity, color, size]);
+    }, [quantity, r, g, b, size]);
 
     return (
         <canvas

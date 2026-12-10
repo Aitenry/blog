@@ -47,7 +47,12 @@ const MarkdownContent: FC<{content: string}> = ({content}) => {
                     h3: ({children}) => (
                         <h3 id={headingId(extractTextFromChildren(children))}>{children}</h3>
                     ),
-                    pre: ({children, ...props}) => {
+                    // node 是 react-markdown 注入的 AST 节点（passNode: true），
+                    // 必须从 props 中剔除，否则会作为非法属性渲染到 DOM 上。
+                    pre: ({children, node, ...props}) => {
+                        // node 是 react-markdown 注入的 AST 节点（passNode: true），
+                        // 已从 props 中剥离；显式消费掉以满足 no-unused-vars。
+                        void node;
                         const codeEl = Array.isArray(children) ? children[0] : children;
                         const codeProps = isValidElement(codeEl)
                             ? (codeEl.props as {className?: unknown})

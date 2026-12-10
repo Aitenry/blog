@@ -2,9 +2,9 @@
 import {motion} from 'framer-motion';
 import {RiArrowLeftLine, RiArrowRightLine} from '@remixicon/react';
 import {Link, useNavigate, useParams} from 'react-router-dom';
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {articles} from '../data/articles';
+import {articles, loadArticleContent} from '../data/articles';
 import {calculateWordCount, extractToc, readingTime} from '../utils/content';
 import MarkdownContent from '../components/MarkdownContent';
 import TocPanel from '../components/TocPanel';
@@ -18,7 +18,32 @@ const ArticlePage: React.FC = () => {
     const navigate = useNavigate();
 
     const article = articles.find((a) => a.id === id);
-    const toc = article ? extractToc(article.content) : [];
+
+    // 正文按需加载：元数据在首屏包里，正文各自是独立 chunk，
+    // 只有进入详情页才下载（最长的一篇 81KB）。
+    //
+    // 存 {id, text} 而不是单纯的 string：切换文章时 id 立刻不匹配，自动回到加载态，
+    // 这样就不必在 effect 里同步 setState(null)（会触发级联渲染，react-hooks/set-state-in-effect）。
+    const [loaded, setLoaded] = useState<{id: string; text: string} | null>(null);
+
+    useEffect(() => {
+        if (!article) return;
+        let cancelled = false;
+        loadArticleContent(article.id).then((md) => {
+            if (!cancelled) setLoaded({id: article.id, text: md ?? ''});
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [article]);
+
+    const content = article && loaded?.id === article.id ? loaded.text : null;
+
+    // 全文解析成本高（最长的文章 81KB / 3400+ 行），而 activeId 由滚动每帧更新，
+    // 不 memo 会导致每次滚动都重跑 extractToc / 词数 / 阅读时长三遍全文正则。
+    const toc = useMemo(() => (content ? extractToc(content) : []), [content]);
+    const wordCount = useMemo(() => (content ? calculateWordCount(content) : 0), [content]);
+    const minutes = useMemo(() => (content ? readingTime(content) : 0), [content]);
     const [activeId, setActiveId] = useState('');
 
     usePageTitle(article ? article.title : t('articleNotFound.title'));
@@ -49,8 +74,7 @@ const ArticlePage: React.FC = () => {
             window.removeEventListener('scroll', onScroll);
             if (frame) cancelAnimationFrame(frame);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [article]);
+    }, [article, toc]);
 
     if (!article) {
         return (
@@ -64,8 +88,7 @@ const ArticlePage: React.FC = () => {
         );
     }
 
-    const wordCount = calculateWordCount(article.content);
-    const minutes = readingTime(article.content);
+
     const index = articles.findIndex((a) => a.id === article.id);
     const prevArticle = articles[index + 1];
     const nextArticle = articles[index - 1];
@@ -120,7 +143,11 @@ const ArticlePage: React.FC = () => {
                             transition={{duration: 0.6, delay: 0.08, ease: EASE}}
                             className="mt-2"
                         >
-                            <MarkdownContent content={article.content}/>
+                            {content === null ? (
+                                <div className="h-40 animate-pulse border border-line bg-soft"/>
+                            ) : (
+                                <MarkdownContent content={content}/>
+                            )}
                         </motion.div>
 
                         {/* 上下篇 */}

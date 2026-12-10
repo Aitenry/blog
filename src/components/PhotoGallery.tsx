@@ -8,6 +8,8 @@ import {useCallback, useEffect, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {useTranslation} from 'react-i18next';
 import {photos, type PhotoCategory} from '../data/photos';
+import {useScrollLock} from '../hooks/useScrollLock';
+import {tagBtn} from '../utils/ui';
 import CountUp from './ui/CountUp';
 import PhotoStrip from './ui/PhotoStrip';
 import Reveal from './ui/Reveal';
@@ -15,13 +17,6 @@ import SectionTitle from './ui/SectionTitle';
 import TiltedCard from './ui/TiltedCard';
 
 type Filter = PhotoCategory | 'all';
-
-const tagBtn = (active: boolean) =>
-    `cursor-pointer border px-2.5 py-1 font-mono text-[11px] transition-colors duration-200 ${
-        active
-            ? 'border-[var(--accent)] bg-accent text-[var(--accent-ink)]'
-            : 'border-line text-mute hover:border-[var(--accent)] hover:text-[var(--accent)]'
-    }`;
 
 const PhotoGallery: React.FC = () => {
     const {t} = useTranslation();
@@ -37,32 +32,44 @@ const PhotoGallery: React.FC = () => {
     const step = useCallback(
         (delta: number) => {
             setLightboxIndex((prev) => {
-                if (prev === null) return prev;
+                if (prev === null || visiblePhotos.length === 0) return prev;
                 return (prev + delta + visiblePhotos.length) % visiblePhotos.length;
             });
         },
         [visiblePhotos.length]
     );
 
-    // 灯箱打开时锁定滚动 + 键盘导航
+    // 当前灯箱照片：索引越界时为 null（防御：异常索引不得产生任何副作用）
+    const current = lightboxIndex !== null ? (visiblePhotos[lightboxIndex] ?? null) : null;
+
+    // 灯箱打开时锁定滚动（引用计数，与导航搜索浮层共存也不会互相覆盖）。
+    // 入参用 current 而非 lightboxIndex：索引越界（current 为 null）时绝不锁滚动，
+    // 否则会出现「页面无法滚动、屏幕上也没有任何可关闭元素」的死锁。
+    useScrollLock(current !== null);
+
+    // 灯箱打开时的键盘导航
     useEffect(() => {
-        if (lightboxIndex === null) return;
-        document.body.style.overflow = 'hidden';
+        if (!current) return;
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') closeLightbox();
             else if (e.key === 'ArrowLeft') step(-1);
             else if (e.key === 'ArrowRight') step(1);
         };
         window.addEventListener('keydown', onKey);
-        return () => {
-            document.body.style.overflow = '';
-            window.removeEventListener('keydown', onKey);
-        };
-    }, [lightboxIndex, closeLightbox, step]);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [current, closeLightbox, step]);
 
-    const current = lightboxIndex !== null ? visiblePhotos[lightboxIndex] : null;
+    // 切换筛选时一并复位灯箱：旧索引在新列表里可能越界。
+    // 不放在 effect 里是因为在 effect 中同步 setState 会触发级联渲染（react-hooks/set-state-in-effect）。
+    const changeFilter = useCallback((next: Filter) => {
+        setFilter(next);
+        setLightboxIndex(null);
+    }, []);
 
-    const stripItems = photos.map((photo) => ({
+    // 胶片带与灯箱共用 visiblePhotos 作为索引源。
+    // 早期版本胶片带用全量 photos 建索引、灯箱却用筛选后的 visiblePhotos 取图，
+    // 导致筛选状态下点击显示错位照片，或索引越界后灯箱空白且页面滚动被锁死。
+    const stripItems = visiblePhotos.map((photo) => ({
         src: photo.src,
         alt: `${categoryLabel(photo.category)}照片 ${String(photo.no).padStart(2, '0')}`,
         caption: `${categoryLabel(photo.category)} / ${String(photo.no).padStart(2, '0')}`,
@@ -122,13 +129,13 @@ const PhotoGallery: React.FC = () => {
                 {/* 类别筛选 */}
                 <Reveal>
                     <div className="mt-8 flex flex-wrap gap-2 border-b border-line pb-5">
-                        <button onClick={() => setFilter('all')} className={tagBtn(filter === 'all')}>
+                        <button onClick={() => changeFilter('all')} className={tagBtn(filter === 'all')}>
                             {t('common.all')}
                         </button>
                         {(['travel', 'pet'] as const).map((category) => (
                             <button
                                 key={category}
-                                onClick={() => setFilter(category)}
+                                onClick={() => changeFilter(category)}
                                 className={tagBtn(filter === category)}
                             >
                                 {t(`photos.${category}`)}
@@ -207,7 +214,7 @@ const PhotoGallery: React.FC = () => {
                                     <RiArrowLeftSLine size={22}/>
                                 </button>
                                 <img
-                                    src={current.src}
+                                    src={current.full}
                                     alt={`${categoryLabel(current.category)}照片 ${String(current.no).padStart(2, '0')}`}
                                     className="max-h-[70vh] max-w-full border border-line bg-[var(--paper-soft)] object-contain"
                                     onClick={(e) => e.stopPropagation()}

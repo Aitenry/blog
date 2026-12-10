@@ -4,15 +4,9 @@ import {Link} from 'react-router-dom';
 import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {diaries} from '../data/diaries';
+import {tagBtn} from '../utils/ui';
 import Reveal from './ui/Reveal';
 import SectionTitle from './ui/SectionTitle';
-
-const tagBtn = (active: boolean) =>
-    `cursor-pointer border px-2.5 py-1 font-mono text-[11px] transition-colors duration-200 ${
-        active
-            ? 'border-[var(--accent)] bg-accent text-[var(--accent-ink)]'
-            : 'border-line text-mute hover:border-[var(--accent)] hover:text-[var(--accent)]'
-    }`;
 
 const DiarySection: React.FC = () => {
     const {t} = useTranslation();
