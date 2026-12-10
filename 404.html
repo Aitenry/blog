@@ -90,6 +90,9 @@
 <script>
   // GitHub Pages SPA 回退：合法应用路径交给应用处理（sessionStorage 恢复 URL），
   // 其余无效路径直接展示本页 —— 独立设计的 404 页面。
+  //
+  // ⚠️ 下方白名单是 src/App.tsx 路由表的副本。新增或改名页面时必须同步修改这里，
+  //    否则用户直接访问新路径（刷新 / 分享链接 / 新标签页打开）会看到本 404 页而非应用。
   (function () {
     var path = location.pathname.replace(/\/+$/, '') || '/';
     var valid =
